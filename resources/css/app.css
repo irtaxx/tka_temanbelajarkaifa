@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+@import 'katex/dist/katex.min.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+    /* Biru terang Kaifa (cyan logo) sebagai warna utama */
+    --color-brand-50: #e8f8fe;
+    --color-brand-100: #cdeffc;
+    --color-brand-200: #9fdff8;
+    --color-brand-300: #62caf2;
+    --color-brand-400: #22b4ea;
+    --color-brand-500: #00a3e0;
+    --color-brand-600: #0086bd;
+    --color-brand-700: #006b98;
+    --color-brand-800: #0a5778;
+    --color-brand-900: #0d4863;
+    --color-ink: #1f2430;
+
+    /* Kanvas biru sangat muda, senada dengan sidebar biru Kaifa */
+    --color-canvas: #f2f8fc;
+    --color-line: #dcebf5;
+
+    /* Aksen warna-warni dari logo */
+    --color-k-red: #e5262a;
+    --color-k-orange: #f28c28;
+    --color-k-yellow: #ffd600;
+    --color-k-green: #00a651;
+    --color-k-navy: #2e3192;
+    --color-k-purple: #92278f;
+    --color-k-magenta: #ec008c;
+}
+
+@layer base {
+    /* Skala huruf sedikit lebih kecil (15px) untuk seluruh aplikasi */
+    html { -webkit-text-size-adjust: 100%; font-size: 15px; }
+    body { @apply bg-canvas text-ink antialiased; }
+    [x-cloak] { display: none !important; }
+    :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+}
+
+@layer components {
+    .rainbow-bar { height: 4px; background: linear-gradient(90deg, #e5262a, #f28c28, #ffd600, #00a651, #00a3e0, #2e3192, #92278f, #ec008c); }
+
+    .card { @apply rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(0,107,152,0.04)]; }
+
+    /* Sidebar biru Kaifa (sama dengan panel halaman login) */
+    .sidebar { background: linear-gradient(180deg, #1f6f98 0%, #185c80 100%); }
+    .side-label { @apply px-3 pt-5 pb-1.5 text-[10.5px] font-bold tracking-[0.14em] text-white/55 uppercase; }
+    .side-link { @apply relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium text-white/90 transition hover:bg-white/10 hover:text-white; }
+    .side-link.is-active { @apply bg-white font-bold text-brand-800 shadow-[0_2px_8px_rgba(0,40,70,0.25)]; }
+    .side-link svg { @apply h-[17px] w-[17px] flex-none; }
+
+    /* Ikon menu warna-warni (warna logo): versi terang di sidebar biru, versi pekat saat menu aktif */
+    .ic-cyan { color: #7fd8ff; }    .is-active .ic-cyan { color: #00a3e0; }
+    .ic-green { color: #7ee2a8; }   .is-active .ic-green { color: #00a651; }
+    .ic-orange { color: #ffb870; }  .is-active .ic-orange { color: #f28c28; }
+    .ic-purple { color: #e5a6ec; }  .is-active .ic-purple { color: #92278f; }
+    .ic-red { color: #ff9a9c; }     .is-active .ic-red { color: #e5262a; }
+    .ic-yellow { color: #ffe066; }  .is-active .ic-yellow { color: #d4a900; }
+    .ic-pink { color: #ff9fd2; }    .is-active .ic-pink { color: #ec008c; }
+
+    /* Kepala halaman (pita putih di atas konten) */
+    .page-head { @apply border-b border-line bg-white; }
+    .stat-chip { @apply flex h-8 w-8 items-center justify-center rounded-lg; }
+    .stat-chip svg { @apply h-4 w-4; }
+    .card-pad { @apply p-4 sm:p-5; }
+
+    /* Tombol: cerah, senada dengan biru Kaifa */
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
+    .btn-primary { @apply bg-brand-500 text-white shadow-[0_2px_6px_rgba(0,163,224,0.35)] hover:bg-brand-400 active:bg-brand-600; }
+    .btn-dark { @apply bg-brand-500 text-white shadow-[0_2px_6px_rgba(0,163,224,0.35)] hover:bg-brand-400 active:bg-brand-600; }
+    .btn-secondary { @apply border border-brand-200 bg-white text-brand-700 hover:border-brand-300 hover:bg-brand-50; }
+    .btn-danger { @apply bg-k-red text-white hover:bg-red-700; }
+    .btn-ghost { @apply text-brand-700 hover:bg-brand-50; }
+    .btn-sm { @apply px-3 py-1.5 text-xs; }
+
+    .label { @apply mb-1 block text-sm font-semibold text-slate-700; }
+    .input { @apply block w-full rounded-lg border border-brand-100 bg-white px-3 py-2 text-sm text-ink placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none; }
+    .help { @apply mt-1 text-xs text-slate-500; }
+    .error { @apply mt-1 text-xs font-medium text-k-red; }
+
+    .table { @apply w-full text-left text-sm; }
+    .table th { @apply border-b border-line bg-brand-50/60 px-3 py-2 text-[11px] font-semibold tracking-wide text-brand-800/80 uppercase; }
+    .table td { @apply border-b border-slate-100 px-3 py-2 align-top; }
+    .table-wrap { @apply overflow-x-auto; }
+
+    .badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap; }
+    .badge-gray { @apply bg-slate-100 text-slate-700; }
+    .badge-blue { @apply bg-brand-100 text-brand-800; }
+    .badge-green { @apply bg-green-100 text-green-800; }
+    .badge-yellow { @apply bg-yellow-100 text-yellow-900; }
+    .badge-red { @apply bg-red-100 text-red-800; }
+    .badge-purple { @apply bg-purple-100 text-purple-800; }
+
+    /* Kategori capaian */
+    .cat-istimewa { @apply bg-green-100 text-green-800; }
+    .cat-baik { @apply bg-brand-100 text-brand-800; }
+    .cat-memadai { @apply bg-yellow-100 text-yellow-900; }
+    .cat-kurang { @apply bg-red-100 text-red-800; }
+
+    .page-title { @apply text-lg font-bold tracking-tight text-ink sm:text-[22px]; }
+
+    /* Konten soal/stimulus (HTML dari editor) */
+    .rich { font-size: calc(15px * var(--qz, 1)); @apply leading-relaxed break-words; }
+    .rich p { @apply my-2; }
+    .rich ul { @apply my-2 list-disc pl-6; }
+    .rich ol { @apply my-2 list-decimal pl-6; }
+    .rich img { @apply my-2 h-auto max-w-full rounded-md; }
+    .rich blockquote { @apply my-3 border-l-4 border-brand-300 bg-brand-50 px-4 py-2 italic; }
+    .rich table { @apply my-3 block max-w-full border-collapse overflow-x-auto text-sm; }
+    .rich th, .rich td { @apply border border-slate-300 px-3 py-1.5; }
+    .rich th { @apply bg-slate-100 font-semibold; }
+    .rich h3 { @apply mt-3 mb-1 text-base font-bold; }
+    .rich > :first-child { @apply mt-0; }
+    .rich > :last-child { @apply mb-0; }
+
+    /* Editor TipTap */
+    .editor-shell { @apply rounded-lg border border-slate-300 bg-white focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-200; }
+    .editor-toolbar { @apply flex flex-wrap gap-1 border-b border-slate-200 bg-slate-50 p-1.5 rounded-t-lg; }
+    .editor-toolbar button { @apply rounded px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-white hover:text-brand-700; }
+    .editor-toolbar button.is-active { @apply bg-brand-100 text-brand-800; }
+    .editor-toolbar .sep { @apply mx-1 w-px self-stretch bg-slate-200; }
+    .editor-content .ProseMirror { @apply min-h-[110px] px-3 py-2 outline-none; }
+    .editor-content.small .ProseMirror { @apply min-h-[44px]; }
+    .editor-content .ProseMirror .selectedCell { @apply bg-brand-50; }
+    .editor-content .ProseMirror table { @apply table; }
+
+    /* CBT */
+    .nav-cell { @apply relative flex h-10 w-10 items-center justify-center rounded-lg border text-sm font-bold transition; }
+    .nav-empty { @apply border-slate-300 bg-white text-slate-600 hover:border-brand-400; }
+    .nav-answered { @apply border-brand-500 bg-brand-500 text-white; }
+    .nav-flagged { @apply border-k-orange bg-k-orange text-white; }
+    .nav-current { @apply ring-2 ring-ink ring-offset-2; }
+
+    .choice { @apply flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 transition hover:border-brand-300; }
+    .choice.is-picked { @apply border-brand-500 bg-brand-50; }
+    .choice-mark { @apply flex h-7 w-7 flex-none items-center justify-center rounded-full border-2 border-slate-300 text-xs font-bold text-slate-600; }
+    .choice.is-picked .choice-mark { @apply border-brand-500 bg-brand-500 text-white; }
+    .choice-mark.square { @apply rounded-md; }
+}
