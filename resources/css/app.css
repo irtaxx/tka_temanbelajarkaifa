@@ -130,7 +130,10 @@
     .editor-content .ProseMirror { @apply min-h-[110px] px-3 py-2 outline-none; }
     .editor-content.small .ProseMirror { @apply min-h-[44px]; }
     .editor-content .ProseMirror .selectedCell { @apply bg-brand-50; }
-    .editor-content .ProseMirror table { @apply table; }
+    .editor-content .ProseMirror table { @apply my-2 border-collapse text-sm; }
+    .editor-content .ProseMirror th, .editor-content .ProseMirror td { @apply min-w-12 border border-slate-300 px-3 py-1.5 align-top; }
+    .editor-content .ProseMirror th { @apply bg-slate-100 font-semibold; }
+    .editor-content .ProseMirror p { @apply my-1; }
 
     /* CBT */
     .nav-cell { @apply relative flex h-10 w-10 items-center justify-center rounded-lg border text-sm font-bold transition; }
