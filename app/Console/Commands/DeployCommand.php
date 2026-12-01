@@ -16,7 +16,9 @@ use Throwable;
  */
 class DeployCommand extends Command
 {
-    protected $signature = 'tka:deploy {--tanpa-seed : Jangan isi data contoh walaupun database kosong}';
+    protected $signature = 'tka:deploy
+        {--tanpa-seed : Jangan isi data contoh walaupun database kosong}
+        {--publik= : Folder document root subdomain (mis. /home/USER/public_html/tka.domain.id) yang diisi index.php pemanggil + aset}';
 
     protected $description = 'Siapkan/perbarui aplikasi di server: cek lingkungan, migrasi database, data awal, cache';
 
@@ -72,7 +74,14 @@ class DeployCommand extends Command
             $this->line('Data sudah ada: pengisian data contoh dilewati.');
         }
 
-        // 4. Cache (hanya di produksi supaya tidak mengganggu pengembangan lokal)
+        // 4. Folder document root subdomain (bila aplikasi tidak bisa langsung memakai folder public)
+        if ($target = $this->option('publik')) {
+            if (! $this->publishPublic(rtrim($target, '/\\'))) {
+                return self::FAILURE;
+            }
+        }
+
+        // 5. Cache (hanya di produksi supaya tidak mengganggu pengembangan lokal)
         if (app()->environment('production')) {
             $this->call('optimize:clear');
             $this->call('config:cache');
@@ -83,5 +92,71 @@ class DeployCommand extends Command
         $this->info('Selesai. Aplikasi siap dipakai.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Isi folder document root subdomain: index.php yang memanggil aplikasi di base_path(),
+     * plus salinan aset publik (build, gambar, .htaccess). Folder uploads di sana dipertahankan.
+     */
+    private function publishPublic(string $target): bool
+    {
+        $source = public_path();
+        if (realpath($target) !== false && realpath($target) === realpath($source)) {
+            $this->line('Folder publik sama dengan folder public aplikasi: tidak ada yang disalin.');
+
+            return true;
+        }
+
+        // Symlink lama (dari percobaan sebelumnya) dilepas, targetnya tidak disentuh
+        if (is_link($target)) {
+            unlink($target);
+            $this->line("Symlink lama dilepas: $target");
+        }
+        File::ensureDirectoryExists($target, 0755);
+        if (! is_writable($target)) {
+            $this->error("Folder publik tidak bisa ditulis: $target");
+
+            return false;
+        }
+
+        foreach (File::files($source, true) as $file) {
+            if ($file->getFilename() === 'index.php') {
+                continue;
+            }
+            File::copy($file->getPathname(), $target.'/'.$file->getFilename());
+        }
+        foreach (File::directories($source) as $dir) {
+            $name = basename($dir);
+            if ($name === 'uploads') {
+                continue; // gambar soal disimpan langsung di folder publik subdomain
+            }
+            File::deleteDirectory($target.'/'.$name);
+            File::copyDirectory($dir, $target.'/'.$name);
+        }
+        File::ensureDirectoryExists($target.'/uploads', 0755);
+
+        $base = var_export(base_path(), true);
+        File::put($target.'/index.php', <<<PHP
+<?php
+// Dibuat otomatis oleh `php artisan tka:deploy --publik=...`. Jangan diedit; jalankan ulang deploy bila perlu.
+use Illuminate\Http\Request;
+
+define('LARAVEL_START', microtime(true));
+\$base = $base;
+
+if (file_exists(\$maintenance = \$base.'/storage/framework/maintenance.php')) {
+    require \$maintenance;
+}
+
+require \$base.'/vendor/autoload.php';
+
+\$app = require_once \$base.'/bootstrap/app.php';
+\$app->usePublicPath(__DIR__);
+\$app->handleRequest(Request::capture());
+
+PHP);
+        $this->info("Folder publik subdomain disiapkan: $target");
+
+        return true;
     }
 }

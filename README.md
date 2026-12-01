@@ -65,7 +65,7 @@ Aset frontend (`public/build`) sudah ikut di repository, jadi server **tidak per
    mkdir -p public/uploads && chmod 775 public/uploads
    ```
    Jika `composer` tidak tersedia di server, jalankan `composer install --no-dev` di komputer lalu unggah folder `vendor/`.
-4. **Subdomain**: cPanel → *Domains* → buat `tryout.temanbelajarkaifa.id` dengan **Document Root** `tka/public`.
+4. **Subdomain**: cPanel → *Domains* → buat `tka.temanbelajarkaifa.id` dengan **Document Root** `tka/public`.
 5. **SSL**: cPanel → *SSL/TLS Status* → *Run AutoSSL* untuk subdomain.
 6. **Cron Job** (mengumpulkan otomatis sesi yang waktunya habis walaupun siswa menutup browser): cPanel → *Cron Jobs*, tiap menit:
    ```
@@ -91,6 +91,12 @@ Untuk hosting yang tidak menyediakan Terminal maupun SSH. Perintah `artisan` dij
    ```
    `tka:deploy` mengecek PHP & ekstensi, membuat folder yang dibutuhkan, menjalankan migrasi, mengisi data contoh **hanya jika database kosong**, dan membuat cache. Aman bila terjalankan berulang.
 6. Subdomain dengan document root `tka/public`, PHP 8.2+, AutoSSL, lalu cron rutin `schedule:run` tiap menit (lihat langkah 6 di atas).
+
+   **Jika cPanel mewajibkan document root di dalam `public_html`** (mis. `public_html/tka.domain.id`), biarkan document root itu dan tambahkan opsi `--publik` pada cron deploy:
+   ```
+   cd /home/USERNAME/tka && /opt/cpanel/ea-php82/root/usr/bin/php artisan tka:deploy --publik=/home/USERNAME/public_html/tka.domain.id >> storage/logs/deploy.log 2>&1
+   ```
+   Folder subdomain diisi `index.php` yang memanggil aplikasi di folder `tka` (kode, `.env`, dan `vendor` tetap di luar `public_html`), plus salinan aset publik. Gambar soal disimpan di `uploads` folder subdomain. Selalu sertakan `--publik` setiap menjalankan deploy agar aset hasil build ikut diperbarui.
 
 Update berikutnya: **Git Version Control → Manage → Pull or Deploy → Update from Remote**, lalu jalankan cron `tka:deploy` sekali lagi. Jika `composer.lock` berubah, unggah ulang `vendor.zip`.
 

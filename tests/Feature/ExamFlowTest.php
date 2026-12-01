@@ -196,6 +196,25 @@ class ExamFlowTest extends TestCase
         $this->assertSame($users, User::count(), 'Data contoh tidak boleh diisi ulang bila database sudah berisi');
     }
 
+    public function test_deploy_publishes_subdomain_folder(): void
+    {
+        $target = sys_get_temp_dir().DIRECTORY_SEPARATOR.'tka-publik-'.uniqid();
+        mkdir($target.'/uploads', 0777, true);
+        file_put_contents($target.'/uploads/gambar-lama.png', 'x');
+
+        $this->artisan('tka:deploy', ['--publik' => $target])->assertSuccessful();
+
+        $index = file_get_contents($target.'/index.php');
+        $this->assertStringContainsString(var_export(base_path(), true), $index);
+        $this->assertStringContainsString('usePublicPath(__DIR__)', $index);
+        $this->assertFileExists($target.'/.htaccess');
+        $this->assertFileExists($target.'/build/manifest.json');
+        $this->assertFileExists($target.'/images/logo-kaifa.png');
+        $this->assertFileExists($target.'/uploads/gambar-lama.png', 'Gambar upload lama tidak boleh hilang');
+
+        \Illuminate\Support\Facades\File::deleteDirectory($target);
+    }
+
     public function test_question_crud_keeps_option_ids(): void
     {
         $admin = User::where('username', 'admin')->first();
