@@ -188,6 +188,14 @@ class ExamFlowTest extends TestCase
         $this->actingAs($tentor)->get(route('reports.package', $pkg))->assertOk();
     }
 
+    public function test_deploy_command_is_safe_to_repeat(): void
+    {
+        $users = User::count();
+        $this->artisan('tka:deploy')->assertSuccessful();
+        $this->artisan('tka:deploy')->assertSuccessful();
+        $this->assertSame($users, User::count(), 'Data contoh tidak boleh diisi ulang bila database sudah berisi');
+    }
+
     public function test_question_crud_keeps_option_ids(): void
     {
         $admin = User::where('username', 'admin')->first();

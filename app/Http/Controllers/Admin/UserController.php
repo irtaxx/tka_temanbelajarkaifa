@@ -19,7 +19,7 @@ class UserController extends Controller
             ->when($request->role, fn ($q, $r) => $q->where('role', $r))
             ->when($request->jenjang, fn ($q, $j) => $q->where('jenjang', $j))
             ->when($request->q, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%$s%")->orWhere('username', 'like', "%$s%")))
-            ->orderByRaw("FIELD(role,'admin','tentor','siswa')")->orderBy('name')
+            ->orderByRaw("CASE role WHEN 'admin' THEN 1 WHEN 'tentor' THEN 2 ELSE 3 END")->orderBy('name')
             ->paginate(25)->withQueryString();
 
         return view('admin.users.index', compact('users'));

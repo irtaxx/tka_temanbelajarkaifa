@@ -74,6 +74,26 @@ Aset frontend (`public/build`) sudah ikut di repository, jadi server **tidak per
    Jika `php` di cron bukan versi 8.2, pakai path lengkap, misalnya `/opt/cpanel/ea-php82/root/usr/bin/php`.
 7. Login sebagai `admin`, **ganti semua password akun contoh**, lalu hapus/ubah data dummy.
 
+### Deploy tanpa Terminal/SSH (Git Version Control + Cron Jobs)
+
+Untuk hosting yang tidak menyediakan Terminal maupun SSH. Perintah `artisan` dijalankan lewat **Cron Jobs**, hasilnya ditulis ke file log yang dibaca lewat File Manager.
+
+1. **Git Version Control → Create**: biarkan *Clone a Repository* menyala, isi *Clone URL* `https://github.com/irtaxx/tka_temanbelajarkaifa.git`, *Repository Path* `/home/USERNAME/tka`, *Repository Name* `tka`.
+2. **File Manager**: unggah `vendor.zip` (hasil `composer install --no-dev` di komputer) ke folder `tka`, lalu *Extract*. Buat file `.env` di folder `tka` (isi dari `.env.example`, lengkapi `APP_KEY`, `DB_*`, `APP_URL`).
+3. **MySQL Database Wizard**: buat database + user dengan ALL PRIVILEGES.
+4. **Cron Jobs**, cek PHP (sekali jalan, hapus setelah file muncul):
+   ```
+   ls -d /opt/cpanel/ea-php*/root/usr/bin/php > /home/USERNAME/tka/storage/logs/php-check.log 2>&1; /usr/local/bin/php -v >> /home/USERNAME/tka/storage/logs/php-check.log 2>&1
+   ```
+5. **Cron Jobs**, deploy (sekali jalan, hapus setelah log berisi "Selesai"):
+   ```
+   cd /home/USERNAME/tka && /opt/cpanel/ea-php82/root/usr/bin/php artisan tka:deploy >> storage/logs/deploy.log 2>&1
+   ```
+   `tka:deploy` mengecek PHP & ekstensi, membuat folder yang dibutuhkan, menjalankan migrasi, mengisi data contoh **hanya jika database kosong**, dan membuat cache. Aman bila terjalankan berulang.
+6. Subdomain dengan document root `tka/public`, PHP 8.2+, AutoSSL, lalu cron rutin `schedule:run` tiap menit (lihat langkah 6 di atas).
+
+Update berikutnya: **Git Version Control → Manage → Pull or Deploy → Update from Remote**, lalu jalankan cron `tka:deploy` sekali lagi. Jika `composer.lock` berubah, unggah ulang `vendor.zip`.
+
 ### Memperbarui aplikasi
 
 ```bash
