@@ -108,7 +108,13 @@
     .rich p.alinea, .editor-content .ProseMirror p.alinea { text-indent: 2.5em; }
     .rich ul { @apply my-2 list-disc pl-6; }
     .rich ol { @apply my-2 list-decimal pl-6; }
-    .rich img { @apply my-2 h-auto max-w-full rounded-md; }
+    /* Gambar: blok dengan posisi kiri/tengah/kanan; lebar dari style="width: x%" dan tidak pernah melebihi kolom */
+    .rich img, .editor-content .ProseMirror img { @apply my-2 block h-auto max-w-full rounded-md; }
+    .rich img.img-left, .editor-content .ProseMirror img.img-left { @apply mr-auto ml-0; }
+    .rich img.img-center, .editor-content .ProseMirror img.img-center { @apply mx-auto; }
+    .rich img.img-right, .editor-content .ProseMirror img.img-right { @apply mr-0 ml-auto; }
+    .editor-content .ProseMirror img { @apply cursor-pointer; }
+    .editor-content .ProseMirror img.ProseMirror-selectednode { @apply outline-3 outline-offset-2 outline-brand-500; }
     .rich blockquote { @apply my-3 border-l-4 border-brand-300 bg-brand-50 px-4 py-2 italic; }
     .rich table { @apply my-3 block max-w-full border-collapse overflow-x-auto text-sm; }
     .rich th, .rich td { @apply border border-slate-300 px-3 py-1.5; }

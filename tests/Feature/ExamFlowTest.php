@@ -243,14 +243,20 @@ class ExamFlowTest extends TestCase
 
         $this->actingAs($admin)->put(route('questions.update', $q), [
             'jenjang' => $q->jenjang, 'subject_id' => $q->subject_id, 'subtopic_id' => $q->subtopic_id, 'type' => 'pg',
-            'body' => '<p class="alinea">Diubah $1+1$</p><p class="jahat" style="color:red">x</p><script>alert(1)</script>', 'explanation' => '', 'options' => $options,
+            'body' => '<p class="alinea">Diubah $1+1$</p><p class="jahat" style="color:red">x</p><script>alert(1)</script>'
+                .'<img src="/uploads/a.png" alt="grafik" style="width: 40%; position: fixed" class="img-right jahat">',
+            'explanation' => '', 'options' => $options,
         ])->assertRedirect();
         $q->refresh()->load('options');
         $this->assertSame($ids, $q->options->pluck('id')->all());
         $this->assertStringNotContainsString('<script', $q->body);
         $this->assertStringContainsString('<p class="alinea">', $q->body, 'Alinea harus tersimpan');
         $this->assertStringNotContainsString('jahat', $q->body);
-        $this->assertStringNotContainsString('style=', $q->body);
+        $this->assertStringNotContainsString('color', $q->body);
+        // Ukuran & posisi gambar tersimpan; properti CSS lain dibuang
+        $this->assertMatchesRegularExpression('/<img[^>]*style="width:\s*40%;?"/', $q->body);
+        $this->assertStringContainsString('class="img-right"', $q->body);
+        $this->assertStringNotContainsString('position', $q->body);
 
         // PG dengan dua kunci ditolak
         $options[1]['correct'] = 1;

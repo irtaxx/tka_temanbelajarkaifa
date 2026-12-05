@@ -31,6 +31,40 @@
         <button type="button" @click="pickImage()" :disabled="uploading" title="Sisipkan gambar (JPG/PNG/WebP/GIF, maks. 2 MB)"><span x-text="uploading ? 'Mengunggah…' : '🖼 Gambar'"></span></button>
         <button type="button" :class="mathOpen && 'is-active'" @click="openMath()" title="Sisipkan rumus">∑ Rumus</button>
     </div>
+    {{-- Panel pengaturan gambar: muncul saat gambar di editor diklik --}}
+    <div x-show="imageSelected()" x-cloak class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 bg-amber-50 px-3 py-2 text-xs">
+        <span class="font-bold text-slate-700">🖼 Gambar dipilih</span>
+        <div class="flex items-center gap-1">
+            <span class="font-semibold text-slate-600">Ukuran</span>
+            @foreach([25, 50, 75, 100] as $pct)
+                <button type="button" class="rounded border px-2 py-0.5 font-semibold"
+                        :class="imageWidth() === {{ $pct }} ? 'border-brand-500 bg-brand-500 text-white' : 'border-slate-300 bg-white hover:border-brand-400'"
+                        @click="setImageWidth({{ $pct }})">{{ $pct }}%</button>
+            @endforeach
+            <button type="button" class="rounded border px-2 py-0.5 font-semibold"
+                    :class="imageWidth() === null ? 'border-brand-500 bg-brand-500 text-white' : 'border-slate-300 bg-white hover:border-brand-400'"
+                    @click="setImageWidth(null)" title="Ukuran asli gambar (maksimal selebar kolom)">Asli</button>
+        </div>
+        <label class="flex items-center gap-2">
+            <input type="range" min="10" max="100" step="5" class="w-28 accent-brand-500"
+                   :value="imageWidth() ?? 100" @input="setImageWidth(+$event.target.value)" aria-label="Lebar gambar (persen)">
+            <span class="w-10 font-mono tabular-nums" x-text="imageWidth() === null ? 'asli' : imageWidth() + '%'"></span>
+        </label>
+        <div class="flex items-center gap-1">
+            <span class="font-semibold text-slate-600">Posisi</span>
+            @foreach(['left' => 'Kiri', 'center' => 'Tengah', 'right' => 'Kanan'] as $al => $lbl)
+                <button type="button" class="rounded border px-2 py-0.5 font-semibold"
+                        :class="(imageAttr('align') || 'center') === '{{ $al }}' ? 'border-brand-500 bg-brand-500 text-white' : 'border-slate-300 bg-white hover:border-brand-400'"
+                        @click="setImageAlign('{{ $al }}')">{{ $lbl }}</button>
+            @endforeach
+        </div>
+        <label class="flex min-w-[16rem] flex-1 items-center gap-1">
+            <span class="font-semibold whitespace-nowrap text-slate-600">Teks alternatif</span>
+            <input type="text" class="input w-full py-0.5 text-xs" maxlength="150" placeholder="mis. Grafik penjualan buku"
+                   :value="imageAttr('alt') || ''" @change="setImageAlt($event.target.value)">
+        </label>
+        <button type="button" class="font-semibold text-k-red hover:underline" @click="removeImage()">Hapus gambar</button>
+    </div>
     <div x-show="mathOpen" x-cloak class="space-y-2 border-b border-slate-200 bg-brand-50 p-3">
         <label class="text-xs font-semibold text-slate-700">Tulis rumus LaTeX, mis. <code>\frac{3}{4}</code>, <code>x^2</code>, <code>\sqrt{16}</code>, <code>\times</code></label>
         <input type="text" class="input font-mono" x-model="latex" @input="previewMath()" @keydown.enter.prevent="insertMath()" placeholder="\frac{a}{b}">

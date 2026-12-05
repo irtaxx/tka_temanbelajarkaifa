@@ -32,6 +32,34 @@ import Image from '@tiptap/extension-image';
 import { Table, TableRow, TableCell, TableHeader } from '@tiptap/extension-table';
 import katex from 'katex';
 
+const ALIGNS = ['left', 'center', 'right'];
+
+/**
+ * Gambar dengan ukuran & posisi yang bisa diatur.
+ * Ukuran disimpan sebagai style="width: 50%" (persen dari lebar konten),
+ * posisi sebagai class img-left / img-center / img-right.
+ */
+const SizedImage = Image.extend({
+    addAttributes() {
+        return {
+            ...this.parent?.(),
+            width: {
+                default: null,
+                parseHTML: (el) => {
+                    const w = el.style.width || '';
+                    return /^\d{1,3}%$/.test(w) ? w : null;
+                },
+                renderHTML: (attrs) => (attrs.width ? { style: `width: ${attrs.width}` } : {}),
+            },
+            align: {
+                default: 'center',
+                parseHTML: (el) => ALIGNS.find((a) => el.classList.contains('img-' + a)) || 'center',
+                renderHTML: (attrs) => ({ class: 'img-' + (ALIGNS.includes(attrs.align) ? attrs.align : 'center') }),
+            },
+        };
+    },
+});
+
 /**
  * Editor teks kaya untuk soal/stimulus/pembahasan.
  * Rumus ditulis sebagai LaTeX di antara tanda $...$ dan dirender KaTeX saat ditampilkan.
@@ -53,7 +81,7 @@ export function richEditor({ value = '', small = false, uploadUrl = '' } = {}) {
                 element: this.$refs.content,
                 extensions: [
                     StarterKit.configure({ heading: { levels: [3] }, link: false }),
-                    Image.configure({ inline: false, allowBase64: false }),
+                    SizedImage.configure({ inline: false, allowBase64: false }),
                     Table.configure({ resizable: false }),
                     TableRow, TableHeader, TableCell,
                     Alinea,
@@ -71,6 +99,20 @@ export function richEditor({ value = '', small = false, uploadUrl = '' } = {}) {
         active(name, attrs = {}) { this.tick; return editor ? editor.isActive(name, attrs) : false; },
         inTable() { this.tick; return editor ? editor.isActive('table') : false; },
         alineaOn() { this.tick; return editor ? !!editor.getAttributes('paragraph').alinea : false; },
+
+        /* ---------- pengaturan gambar ---------- */
+        imageSelected() { this.tick; return editor ? editor.isActive('image') : false; },
+        imageAttr(name) { this.tick; return editor ? editor.getAttributes('image')[name] : null; },
+        /** Lebar dalam angka persen (untuk penggeser); null = ukuran asli. */
+        imageWidth() { const w = this.imageAttr('width'); return w ? parseInt(w, 10) : null; },
+        setImageWidth(pct) {
+            if (!editor) return;
+            const width = pct === null ? null : Math.min(100, Math.max(10, Math.round(pct))) + '%';
+            editor.chain().updateAttributes('image', { width }).run();
+        },
+        setImageAlign(align) { editor?.chain().focus().updateAttributes('image', { align }).run(); },
+        setImageAlt(alt) { editor?.chain().updateAttributes('image', { alt: alt.slice(0, 150) }).run(); },
+        removeImage() { editor?.chain().focus().deleteSelection().run(); },
 
         run(action) {
             if (!editor) return;
