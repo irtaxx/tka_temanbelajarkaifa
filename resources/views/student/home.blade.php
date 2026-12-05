@@ -35,10 +35,9 @@
                 @if($c['state'] === 'upcoming')<br>Dibuka {{ $p->starts_at->translatedFormat('l, d M Y H:i') }}@endif
             </div>
             @if($c['last'])
-                @php($cat = \App\Services\Scoring::category($c['best']->score))
                 <div class="mt-3 flex items-center gap-2 rounded-lg bg-slate-50 p-2 text-sm">
+                    <span class="text-xs text-slate-500">Nilai</span>
                     <span class="text-2xl font-extrabold tabular-nums">{{ \App\Services\Scoring::fmt($c['best']->score) }}</span>
-                    <span class="badge cat-{{ $cat['key'] }}">{{ $cat['label'] }}</span>
                     @if(! $p->isTryout())<span class="text-xs text-slate-500">terbaik dari {{ $c['count'] }}×</span>@endif
                 </div>
             @endif

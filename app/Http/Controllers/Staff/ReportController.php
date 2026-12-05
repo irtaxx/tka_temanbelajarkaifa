@@ -67,7 +67,7 @@ class ReportController extends Controller
         // Sheet 1: rekap nilai
         $rekap = $results->map(fn ($a) => [
             $a->rank, $a->user->name, $a->user->username, $a->user->kelas, $a->user->sekolah,
-            $a->correct_count, $a->total_questions, (float) $a->score, Scoring::category($a->score)['label'],
+            $a->correct_count, $a->total_questions, (float) $a->score,
             $a->submitted_at?->format('Y-m-d H:i'), $a->submit_reason === 'timeout' ? 'Waktu habis' : 'Manual',
         ])->all();
 
@@ -93,7 +93,7 @@ class ReportController extends Controller
 
         // Sheet 3: rata-rata Sub Materi
         $avgRows = $this->reports->subtopicAverages($results)->map(fn ($r) => [
-            $r['topic'], $r['subtopic'], $r['correct'], $r['total'], (float) $r['score'], $r['category']['label'],
+            $r['topic'], $r['subtopic'], $r['correct'], $r['total'], (float) $r['score'],
         ])->all();
 
         // Sheet 4: analisis butir
@@ -105,11 +105,11 @@ class ReportController extends Controller
         $name = 'hasil-'.Str::slug($package->title).'-'.now()->format('Ymd-His').'.xlsx';
 
         return Excel::download(new WorkbookExport([
-            new SheetExport('Rekap Nilai', ['Peringkat', 'Nama', 'Username', 'Kelas', 'Sekolah', 'Benar', 'Jumlah Soal', 'Nilai', 'Kategori', 'Dikumpulkan', 'Cara'], $rekap),
+            new SheetExport('Rekap Nilai', ['Peringkat', 'Nama', 'Username', 'Kelas', 'Sekolah', 'Benar', 'Jumlah Soal', 'Nilai', 'Dikumpulkan', 'Cara'], $rekap),
             new SheetExport('Nilai per Sub Materi', array_merge(['Nama', 'Kelas', 'Nilai Total'], $subs->values()->all()), $subRows),
-            new SheetExport('Rata-rata Sub Materi', ['Materi', 'Sub Materi', 'Benar', 'Jumlah Jawaban', 'Nilai', 'Kategori'], $avgRows),
+            new SheetExport('Rata-rata Sub Materi', ['Materi', 'Sub Materi', 'Benar', 'Jumlah Jawaban', 'Nilai'], $avgRows),
             new SheetExport('Analisis Butir', ['No', 'ID Soal', 'Tipe', 'Sub Materi', 'Cuplikan', 'Jumlah Benar', 'Tingkat Kesukaran (p)', 'Kategori p', 'Daya Pembeda (D)', 'Kategori D', 'Kosong'], $itemRows),
-            new SheetExport('Catatan', ['Catatan'], [[Scoring::IRT_NOTE], ['Kategori capaian: Istimewa ≥ 85; Baik 70–84,99; Memadai 55–69,99; Kurang < 55.']]),
+            new SheetExport('Catatan', ['Catatan'], [[Scoring::IRT_NOTE], ['Nilai = persentase jawaban benar (0–100, dua angka di belakang koma).']]),
         ]), $name);
     }
 }

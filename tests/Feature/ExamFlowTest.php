@@ -175,17 +175,36 @@ class ExamFlowTest extends TestCase
             route('packages.create'), route('packages.edit', $pkg), route('packages.questions', $pkg), route('packages.students', $pkg),
             route('reports.package', $pkg), route('reports.items', $pkg), route('reports.attempt', $attempt), route('students.index'),
             route('students.show', $attempt->user), route('matrix.index'), route('users.index'), route('users.create'), route('users.import'),
-            route('questions.import'),
+            route('questions.import'), route('questions.used'), route('system.index'),
         ] as $url) {
             $this->get($url)->assertOk();
         }
         $this->get(route('reports.export', $pkg))->assertOk()->assertDownload();
         $this->get(route('reports.attempt.pdf', $attempt))->assertOk();
         $this->get(route('questions.template'))->assertOk();
+        $this->get(route('users.template'))->assertOk();
+        // Halaman Cek Sistem: tes Excel & PDF harus berhasil di lingkungan yang sehat
+        $this->get(route('system.index', ['tes' => 1]))->assertOk()->assertSee('✓ Excel (.xlsx)', false)->assertSee('✓ PDF', false)->assertDontSee('✗ Excel', false);
+        // Kategori capaian sudah tidak ditampilkan
+        $this->get(route('reports.attempt', $attempt))->assertOk()->assertDontSee('Istimewa')->assertDontSee('Memadai');
 
         $tentor = User::where('username', 'tentor')->first();
         $this->actingAs($tentor)->get(route('users.index'))->assertForbidden();
         $this->actingAs($tentor)->get(route('reports.package', $pkg))->assertOk();
+    }
+
+    public function test_bank_soal_split_into_new_and_used(): void
+    {
+        $admin = User::where('username', 'admin')->first();
+        $unused = Question::whereDoesntHave('packages')->first()
+            ?? tap(Question::first()->replicate(['created_at', 'updated_at']))->save();
+        $used = Question::whereHas('packages')->latest('id')->first(); // halaman pertama (urut terbaru)
+
+        $link = fn ($q) => 'href="'.route('questions.show', $q).'"';
+        $this->actingAs($admin)->get(route('questions.index'))->assertOk()
+            ->assertSee($link($unused), false)->assertDontSee($link($used), false);
+        $this->get(route('questions.used'))->assertOk()
+            ->assertSee($link($used), false)->assertDontSee($link($unused), false);
     }
 
     public function test_deploy_command_is_safe_to_repeat(): void
@@ -224,11 +243,14 @@ class ExamFlowTest extends TestCase
 
         $this->actingAs($admin)->put(route('questions.update', $q), [
             'jenjang' => $q->jenjang, 'subject_id' => $q->subject_id, 'subtopic_id' => $q->subtopic_id, 'type' => 'pg',
-            'body' => '<p>Diubah $1+1$</p><script>alert(1)</script>', 'explanation' => '', 'options' => $options,
+            'body' => '<p class="alinea">Diubah $1+1$</p><p class="jahat" style="color:red">x</p><script>alert(1)</script>', 'explanation' => '', 'options' => $options,
         ])->assertRedirect();
         $q->refresh()->load('options');
         $this->assertSame($ids, $q->options->pluck('id')->all());
         $this->assertStringNotContainsString('<script', $q->body);
+        $this->assertStringContainsString('<p class="alinea">', $q->body, 'Alinea harus tersimpan');
+        $this->assertStringNotContainsString('jahat', $q->body);
+        $this->assertStringNotContainsString('style=', $q->body);
 
         // PG dengan dua kunci ditolak
         $options[1]['correct'] = 1;

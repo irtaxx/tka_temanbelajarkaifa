@@ -46,21 +46,18 @@
                 <tr class="border-y border-line text-sm text-slate-500">
                     <th class="px-5 py-3 font-medium">Siswa</th>
                     <th class="px-5 py-3 font-medium">Paket</th>
-                    <th class="px-5 py-3 font-medium">Kategori</th>
                     <th class="px-5 py-3 text-right font-medium">Nilai</th>
                 </tr>
             </thead>
             <tbody>
             @forelse($recent as $a)
-                @php($c = $S::category($a->score))
                 <tr class="border-b border-line/70 last:border-0 hover:bg-brand-50/50">
                     <td class="px-5 py-3"><a href="{{ route('reports.attempt', $a) }}" class="font-semibold hover:text-brand-700">{{ $a->user->name }}</a></td>
                     <td class="px-5 py-3 text-slate-600">{{ $a->package->title }} <span class="text-xs text-slate-400">· {{ $a->submitted_at->diffForHumans() }}</span></td>
-                    <td class="px-5 py-3"><span class="badge cat-{{ $c['key'] }} px-2 py-0.5 text-xs">{{ $c['label'] }}</span></td>
                     <td class="px-5 py-3 text-right font-semibold tabular-nums">{{ $S::fmt($a->score) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="4" class="px-5 py-10 text-center text-sm text-slate-500">Belum ada sesi yang dikumpulkan.</td></tr>
+                <tr><td colspan="3" class="px-5 py-10 text-center text-sm text-slate-500">Belum ada sesi yang dikumpulkan.</td></tr>
             @endforelse
             </tbody>
         </table>

@@ -15,9 +15,6 @@
     td { padding: 6px; border-bottom: 1px solid #e2e8f0; }
     .right { text-align: right; } .center { text-align: center; }
     .score { font-size: 34px; font-weight: bold; color: #006b98; }
-    .chip { display: inline-block; padding: 2px 8px; border-radius: 10px; font-weight: bold; font-size: 10px; }
-    .istimewa { background: #dcfce7; color: #166534; } .baik { background: #cdeffc; color: #0a5778; }
-    .memadai { background: #fef9c3; color: #713f12; } .kurang { background: #fee2e2; color: #991b1b; }
     .note { margin-top: 16px; padding: 10px; background: #e8f8fe; border: 1px solid #9fdff8; font-size: 10px; line-height: 1.5; }
     .meta td { border: 0; padding: 2px 0; }
     .rainbow td { height: 4px; padding: 0; border: 0; }
@@ -50,7 +47,6 @@
     <td style="border:0; vertical-align:top" class="center">
         <div class="muted">Nilai</div>
         <div class="score">{{ \App\Services\Scoring::fmt($attempt->score) }}</div>
-        <span class="chip {{ $category['key'] }}">{{ $category['label'] }}</span>
         <div class="muted" style="margin-top:6px">{{ $attempt->correct_count }} benar dari {{ $attempt->total_questions }} soal</div>
     </td>
 </tr>
@@ -58,7 +54,7 @@
 
 <h2>Capaian per Sub Materi</h2>
 <table>
-    <thead><tr><th>Materi</th><th>Sub Materi</th><th class="center">Benar</th><th class="right">Nilai</th><th>Kategori</th></tr></thead>
+    <thead><tr><th>Materi</th><th>Sub Materi</th><th class="center">Benar</th><th class="right">Nilai</th></tr></thead>
     <tbody>
     @foreach($breakdown as $b)
         <tr>
@@ -66,12 +62,10 @@
             <td><b>{{ $b['subtopic'] }}</b></td>
             <td class="center">{{ $b['correct'] }}/{{ $b['total'] }}</td>
             <td class="right"><b>{{ \App\Services\Scoring::fmt($b['score']) }}</b></td>
-            <td><span class="chip {{ $b['category']['key'] }}">{{ $b['category']['label'] }}</span></td>
         </tr>
     @endforeach
     </tbody>
 </table>
-<p class="muted" style="margin-top:6px">Kategori: Istimewa ≥ 85 · Baik 70–84,99 · Memadai 55–69,99 · Kurang &lt; 55</p>
 
 <div class="note"><b>Catatan metode penilaian.</b> {{ \App\Services\Scoring::IRT_NOTE }}</div>
 <p class="muted" style="margin-top:18px; font-size:9px">Dicetak {{ now()->translatedFormat('d F Y H:i') }}</p>

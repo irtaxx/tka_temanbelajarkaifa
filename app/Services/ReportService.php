@@ -37,7 +37,6 @@ class ReportService
             'attempt' => $attempt,
             'package' => $package,
             'breakdown' => $breakdown,
-            'category' => Scoring::category($attempt->score),
             'review' => $review,
             'showExplanation' => $showExplanation,
         ];
@@ -90,7 +89,7 @@ class ReportService
             $score = $total ? round($correct / $total * 100, 2) : 0;
 
             return ['topic' => $g->first()['topic'], 'topic_sort' => $g->first()['topic_sort'], 'subtopic' => $g->first()['subtopic'],
-                'total' => $total, 'correct' => $correct, 'score' => $score, 'category' => Scoring::category($score), 'n' => $g->count()];
+                'total' => $total, 'correct' => $correct, 'score' => $score, 'n' => $g->count()];
         })->sortBy([['topic_sort', 'asc'], ['subtopic', 'asc']])->values();
     }
 

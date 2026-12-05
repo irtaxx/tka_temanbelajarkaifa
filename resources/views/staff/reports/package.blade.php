@@ -32,21 +32,19 @@
         <div class="border-b border-slate-100 px-4 py-3"><h2 class="font-extrabold">Peringkat <span class="text-xs font-normal text-slate-500">(hanya untuk tentor &amp; admin)</span></h2></div>
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th class="w-12">#</th><th>Siswa</th><th>Kelas</th><th class="text-center">Benar</th><th>Nilai</th><th>Kategori</th><th></th></tr></thead>
+                <thead><tr><th class="w-12">#</th><th>Siswa</th><th>Kelas</th><th class="text-center">Benar</th><th>Nilai</th><th></th></tr></thead>
                 <tbody>
                 @forelse($results as $a)
-                    @php($c = $S::category($a->score))
                     <tr>
                         <td class="font-extrabold {{ $a->rank <= 3 ? 'text-k-orange' : 'text-slate-500' }}">{{ $a->rank }}</td>
                         <td><a href="{{ route('students.show', $a->user) }}" class="font-semibold hover:text-brand-700">{{ $a->user->name }}</a></td>
                         <td>{{ $a->user->kelas ?? '—' }}</td>
                         <td class="text-center tabular-nums">{{ $a->correct_count }}/{{ $a->total_questions }}</td>
                         <td class="font-bold tabular-nums">{{ $S::fmt($a->score) }}</td>
-                        <td><span class="badge cat-{{ $c['key'] }}">{{ $c['label'] }}</span></td>
                         <td class="text-right whitespace-nowrap"><a href="{{ route('reports.attempt', $a) }}" class="btn btn-ghost btn-sm">Detail</a><a href="{{ route('reports.attempt.pdf', $a) }}" class="btn btn-ghost btn-sm">PDF</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="py-8 text-center text-slate-500">Belum ada siswa yang menyelesaikan paket ini.</td></tr>
+                    <tr><td colspan="6" class="py-8 text-center text-slate-500">Belum ada siswa yang menyelesaikan paket ini.</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -62,7 +60,7 @@
                         <span><span class="text-slate-500">{{ $r['topic'] }} ›</span> <b>{{ $r['subtopic'] }}</b></span>
                         <span class="font-bold tabular-nums">{{ $S::fmt($r['score']) }}</span>
                     </div>
-                    <div class="mt-1 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full {{ ['istimewa' => 'bg-green-500', 'baik' => 'bg-brand-500', 'memadai' => 'bg-k-yellow', 'kurang' => 'bg-k-red'][$r['category']['key']] }}" style="width: {{ $r['score'] }}%"></div></div>
+                    <div class="mt-1 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-brand-500" style="width: {{ $r['score'] }}%"></div></div>
                 </div>
             @empty
                 <p class="text-sm text-slate-500">Belum ada data.</p>

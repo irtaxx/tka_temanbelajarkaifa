@@ -1,4 +1,4 @@
-{{-- Isi rapor satu sesi. Param: $attempt, $package, $breakdown, $category, $review, $showExplanation, $staffView --}}
+{{-- Isi rapor satu sesi. Param: $attempt, $package, $breakdown, $review, $showExplanation, $staffView --}}
 @php($S = \App\Services\Scoring::class)
 @php($dur = $attempt->submitted_at ? (int) $attempt->started_at->diffInMinutes($attempt->submitted_at) : null)
 <div class="grid gap-4 lg:grid-cols-3">
@@ -6,7 +6,7 @@
         <div class="bg-brand-500 p-5 text-center text-white">
             <div class="text-sm font-semibold text-brand-100">Nilai</div>
             <div class="text-5xl font-extrabold tabular-nums">{{ $S::fmt($attempt->score) }}</div>
-            <div class="mt-2"><span class="badge cat-{{ $category['key'] }} px-3 py-1 text-sm">{{ $category['label'] }}</span></div>
+            <div class="mt-1 text-sm text-brand-50">dari 100</div>
         </div>
         <div class="rainbow-bar"></div>
         <dl class="grid grid-cols-2 gap-3 p-4 text-sm">
@@ -21,7 +21,7 @@
         <h2 class="mb-3 font-extrabold">Capaian per Sub Materi</h2>
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Materi</th><th>Sub Materi</th><th class="text-center">Benar</th><th class="w-40">Nilai</th><th>Kategori</th></tr></thead>
+                <thead><tr><th>Materi</th><th>Sub Materi</th><th class="text-center">Benar</th><th class="w-56">Nilai</th></tr></thead>
                 <tbody>
                 @foreach($breakdown as $b)
                     <tr>
@@ -30,17 +30,15 @@
                         <td class="text-center tabular-nums">{{ $b['correct'] }}/{{ $b['total'] }}</td>
                         <td>
                             <div class="flex items-center gap-2">
-                                <div class="h-2 flex-1 rounded-full bg-slate-100"><div class="h-2 rounded-full {{ ['istimewa' => 'bg-green-500', 'baik' => 'bg-brand-500', 'memadai' => 'bg-k-yellow', 'kurang' => 'bg-k-red'][$b['category']['key']] }}" style="width: {{ $b['score'] }}%"></div></div>
-                                <span class="w-12 text-right font-bold tabular-nums">{{ $S::fmt($b['score']) }}</span>
+                                <div class="h-2 flex-1 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-brand-500" style="width: {{ $b['score'] }}%"></div></div>
+                                <span class="w-14 text-right font-bold tabular-nums">{{ $S::fmt($b['score']) }}</span>
                             </div>
                         </td>
-                        <td><span class="badge cat-{{ $b['category']['key'] }}">{{ $b['category']['label'] }}</span></td>
                     </tr>
                 @endforeach
                 </tbody>
             </table>
         </div>
-        <p class="mt-3 text-xs text-slate-500">Kategori: Istimewa ≥ 85 · Baik 70–84,99 · Memadai 55–69,99 · Kurang &lt; 55</p>
     </div>
 </div>
 

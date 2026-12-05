@@ -33,7 +33,7 @@ class DeployCommand extends Command
 
             return self::FAILURE;
         }
-        $missing = array_values(array_filter(['pdo_mysql', 'mbstring', 'gd', 'zip', 'fileinfo', 'xml', 'intl'], fn ($e) => ! extension_loaded($e)));
+        $missing = \App\Support\SystemCheck::missingExtensions();
         if ($missing) {
             $this->warn('Ekstensi PHP belum aktif: '.implode(', ', $missing).' (aktifkan di cPanel > Select PHP Version > Extensions).');
         }
@@ -44,14 +44,10 @@ class DeployCommand extends Command
         }
 
         // 2. Folder yang harus bisa ditulis
-        foreach ([storage_path('framework/cache/data'), storage_path('framework/sessions'), storage_path('framework/views'),
-            storage_path('logs'), base_path('bootstrap/cache'), public_path('uploads')] as $dir) {
-            File::ensureDirectoryExists($dir, 0775);
-            if (! is_writable($dir)) {
-                $this->error("Folder tidak bisa ditulis: $dir (ubah permission ke 775 lewat File Manager).");
+        foreach (\App\Support\SystemCheck::ensureDirectories() as $dir) {
+            $this->error("Folder tidak bisa ditulis: $dir (ubah permission ke 775 lewat File Manager).");
 
-                return self::FAILURE;
-            }
+            return self::FAILURE;
         }
 
         // 3. Database

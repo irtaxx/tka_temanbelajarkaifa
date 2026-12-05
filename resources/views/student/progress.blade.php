@@ -31,23 +31,24 @@
                 <div class="mt-4 mb-1 text-xs font-bold tracking-wide text-slate-500 uppercase">Kekuatan &amp; kelemahan per Sub Materi <span class="normal-case">(gabungan semua sesi)</span></div>
                 <div class="table-wrap">
                     <table class="table">
-                        <thead><tr><th>Sub Materi</th><th class="text-center">Benar</th><th>Nilai</th><th>Kategori</th></tr></thead>
+                        <thead><tr><th>Sub Materi</th><th class="text-center">Benar</th><th class="w-48">Nilai</th></tr></thead>
                         <tbody>
                         @foreach($rows->sortByDesc('score') as $r)
                             <tr>
                                 <td><span class="text-slate-500">{{ $r['topic'] }} ›</span> <b>{{ $r['subtopic'] }}</b></td>
                                 <td class="text-center tabular-nums">{{ $r['correct'] }}/{{ $r['total'] }}</td>
-                                <td class="font-bold tabular-nums">{{ $S::fmt($r['score']) }}</td>
-                                <td><span class="badge cat-{{ $r['category']['key'] }}">{{ $r['category']['label'] }}</span></td>
+                                <td>
+                                    <div class="flex items-center gap-2">
+                                        <div class="h-2 flex-1 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-brand-500" style="width: {{ $r['score'] }}%"></div></div>
+                                        <span class="w-14 text-right font-bold tabular-nums">{{ $S::fmt($r['score']) }}</span>
+                                    </div>
+                                </td>
                             </tr>
                         @endforeach
                         </tbody>
                     </table>
                 </div>
-                @php($weak = $rows->filter(fn ($r) => in_array($r['category']['key'], ['kurang', 'memadai'])))
-                @if($weak->isNotEmpty())
-                    <p class="mt-3 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-900"><b>Perlu diperkuat:</b> {{ $weak->pluck('subtopic')->implode(', ') }}.</p>
-                @endif
+                <p class="mt-2 text-xs text-slate-500">Diurutkan dari nilai tertinggi. Sub Materi di bagian bawah adalah yang paling perlu dipelajari lagi.</p>
             </section>
         @endforeach
     </div>
@@ -56,17 +57,15 @@
         <div class="border-b border-slate-100 px-4 py-3"><h2 class="font-extrabold">Riwayat sesi</h2></div>
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>Tanggal</th><th>Paket</th><th>Jenis</th><th class="text-center">Benar</th><th>Nilai</th><th>Kategori</th><th></th></tr></thead>
+                <thead><tr><th>Tanggal</th><th>Paket</th><th>Jenis</th><th class="text-center">Benar</th><th>Nilai</th><th></th></tr></thead>
                 <tbody>
                 @foreach($attempts->sortByDesc('submitted_at') as $a)
-                    @php($c = $S::category($a->score))
                     <tr>
                         <td class="whitespace-nowrap">{{ $a->submitted_at->translatedFormat('d M Y H:i') }}</td>
                         <td class="font-semibold">{{ $a->package->title }}</td>
                         <td><span class="badge {{ $a->package->isTryout() ? 'badge-purple' : 'badge-green' }}">{{ $a->package->modeLabel() }}</span></td>
                         <td class="text-center tabular-nums">{{ $a->correct_count }}/{{ $a->total_questions }}</td>
                         <td class="font-bold tabular-nums">{{ $S::fmt($a->score) }}</td>
-                        <td><span class="badge cat-{{ $c['key'] }}">{{ $c['label'] }}</span></td>
                         <td class="text-right"><a href="{{ $staffView ? route('reports.attempt', $a) : route('exam.result', $a) }}" class="btn btn-ghost btn-sm">Detail</a></td>
                     </tr>
                 @endforeach

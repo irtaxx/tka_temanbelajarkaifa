@@ -32,6 +32,7 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::get('soal/import', [QuestionController::class, 'importForm'])->name('questions.import');
         Route::post('soal/import', [QuestionController::class, 'import'])->name('questions.import.store');
         Route::get('soal/import/template', [QuestionController::class, 'template'])->name('questions.template');
+        Route::get('soal/terpakai', [QuestionController::class, 'used'])->name('questions.used');
         Route::resource('soal', QuestionController::class)->parameters(['soal' => 'question'])->names('questions')->except('show');
         Route::get('soal/{question}', [QuestionController::class, 'show'])->name('questions.show');
         Route::resource('stimulus', StimulusController::class)->parameters(['stimulus' => 'stimulus'])->names('stimuli')->except('show');
@@ -56,6 +57,8 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::post('pengguna/import', [UserController::class, 'import'])->name('users.import.store');
         Route::get('pengguna/import/template', [UserController::class, 'template'])->name('users.template');
         Route::resource('pengguna', UserController::class)->parameters(['pengguna' => 'user'])->names('users')->except('show');
+
+        Route::get('cek-sistem', [\App\Http\Controllers\Admin\SystemController::class, 'index'])->name('system.index');
 
         Route::get('matriks', [MatrixController::class, 'index'])->name('matrix.index');
         Route::post('matriks/materi', [MatrixController::class, 'storeTopic'])->name('matrix.topic.store');

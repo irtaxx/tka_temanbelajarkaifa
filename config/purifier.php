@@ -13,10 +13,12 @@ return [
     'settings' => [
         'default' => [
             'HTML.Doctype' => 'HTML 4.01 Transitional',
-            'HTML.Allowed' => 'p,br,strong,b,em,i,u,s,sub,sup,code,blockquote,h3,h4,ul,ol,li,'
+            'HTML.Allowed' => 'p[class],br,strong,b,em,i,u,s,sub,sup,code,blockquote,h3,h4,ul,ol,li,'
                 .'table,thead,tbody,tr,th[colspan|rowspan],td[colspan|rowspan],'
                 .'img[src|alt|width|height],span,div,hr',
             'CSS.AllowedProperties' => '',
+            // Hanya kelas yang dipakai editor yang diizinkan (alinea = baris pertama menjorok)
+            'Attr.AllowedClasses' => ['alinea'],
             'AutoFormat.AutoParagraph' => false,
             'AutoFormat.RemoveEmpty' => false,
             'URI.AllowedSchemes' => ['http' => true, 'https' => true],
@@ -24,7 +26,7 @@ return [
         ],
         'custom_definition' => [
             'id' => 'tka-html',
-            'rev' => 1,
+            'rev' => 2,
             'debug' => false,
             'elements' => [],
             'attributes' => [],

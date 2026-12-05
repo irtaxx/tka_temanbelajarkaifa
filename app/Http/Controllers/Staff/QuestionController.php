@@ -22,9 +22,22 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class QuestionController extends Controller
 {
+    /** Soal Baru: belum dipakai di paket mana pun. */
     public function index(Request $request)
     {
-        $questions = Question::with(['subject', 'subtopic.topic', 'stimulus', 'creator'])->withCount('packages')
+        return $this->listing($request, false);
+    }
+
+    /** Soal Terpakai: sudah masuk ke minimal satu paket. */
+    public function used(Request $request)
+    {
+        return $this->listing($request, true);
+    }
+
+    private function listing(Request $request, bool $used)
+    {
+        $questions = Question::with(['subject', 'subtopic.topic', 'stimulus', 'creator', 'packages:id,title'])->withCount('packages')
+            ->when($used, fn ($q) => $q->whereHas('packages'), fn ($q) => $q->whereDoesntHave('packages'))
             ->when($request->jenjang, fn ($q, $j) => $q->where('jenjang', $j))
             ->when($request->subject_id, fn ($q, $s) => $q->where('subject_id', $s))
             ->when($request->subtopic_id, fn ($q, $s) => $q->where('subtopic_id', $s))
@@ -34,6 +47,8 @@ class QuestionController extends Controller
 
         return view('staff.questions.index', [
             'questions' => $questions,
+            'used' => $used,
+            'counts' => ['baru' => Question::whereDoesntHave('packages')->count(), 'terpakai' => Question::whereHas('packages')->count()],
             'subjects' => Subject::orderBy('sort')->get(),
             'matrix' => $this->matrix(),
         ]);
@@ -49,7 +64,7 @@ class QuestionController extends Controller
     public function create(Request $request)
     {
         $q = new Question([
-            'jenjang' => $request->jenjang ?? 'SD',
+            'jenjang' => in_array($request->jenjang, ['SD', 'SMP'], true) ? $request->jenjang : null,
             'subject_id' => $request->subject_id,
             'type' => 'pg',
             'stimulus_id' => $request->stimulus_id,

@@ -29,7 +29,8 @@
                 ['staff.dashboard', 'Dasbor', 'staff.dashboard', 'grid', 'ic-cyan'],
             ],
             'Bank Soal' => [
-                ['questions.index', 'Soal', 'questions.*', 'file', 'ic-orange'],
+                ['questions.index', 'Soal Baru', 'questions.index|questions.create|questions.edit|questions.show|questions.import*|questions.template', 'file', 'ic-orange'],
+                ['questions.used', 'Soal Terpakai', 'questions.used', 'archive', 'ic-yellow'],
                 ['stimuli.index', 'Stimulus', 'stimuli.*', 'book', 'ic-purple'],
             ],
             'Ujian' => [
@@ -39,6 +40,7 @@
             'Pengaturan' => $u->isAdmin() ? [
                 ['matrix.index', 'Matriks Asesmen', 'matrix.*', 'tree', 'ic-yellow'],
                 ['users.index', 'Pengguna', 'users.*', 'shield', 'ic-pink'],
+                ['system.index', 'Cek Sistem', 'system.*', 'check', 'ic-cyan'],
             ] : null,
         ]);
 @endphp

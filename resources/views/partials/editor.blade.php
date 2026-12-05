@@ -9,6 +9,7 @@
         <button type="button" :class="active('bold') && 'is-active'" @click="run('bold')" title="Tebal"><b>B</b></button>
         <button type="button" :class="active('italic') && 'is-active'" @click="run('italic')" title="Miring"><i>I</i></button>
         <button type="button" :class="active('underline') && 'is-active'" @click="run('underline')" title="Garis bawah"><u>U</u></button>
+        <button type="button" :class="alineaOn() && 'is-active'" @click="run('alinea')" title="Alinea: baris pertama paragraf menjorok ke dalam">⇥ Alinea</button>
         @unless($small)
         <button type="button" :class="active('heading', { level: 3 }) && 'is-active'" @click="run('h3')" title="Judul">Judul</button>
         <button type="button" :class="active('bulletList') && 'is-active'" @click="run('bullet')" title="Daftar">• Daftar</button>
@@ -25,9 +26,9 @@
                 <button type="button" @click="run('delTable')" class="text-k-red">Hapus tabel</button>
             </span>
         </template>
-        <button type="button" @click="pickImage()" :disabled="uploading" title="Sisipkan gambar"><span x-text="uploading ? 'Mengunggah…' : '🖼 Gambar'"></span></button>
         @endunless
         <span class="sep"></span>
+        <button type="button" @click="pickImage()" :disabled="uploading" title="Sisipkan gambar (JPG/PNG/WebP/GIF, maks. 2 MB)"><span x-text="uploading ? 'Mengunggah…' : '🖼 Gambar'"></span></button>
         <button type="button" :class="mathOpen && 'is-active'" @click="openMath()" title="Sisipkan rumus">∑ Rumus</button>
     </div>
     <div x-show="mathOpen" x-cloak class="space-y-2 border-b border-slate-200 bg-brand-50 p-3">

@@ -198,7 +198,7 @@ class AttemptService
     /**
      * Rekap per Sub Materi untuk satu sesi.
      *
-     * @return Collection<int, array{topic:string, subtopic:string, subtopic_id:int, total:int, correct:int, score:float, category:array}>
+     * @return Collection<int, array{topic:string, subtopic:string, subtopic_id:int, total:int, correct:int, score:float}>
      */
     public function subtopicBreakdown(Attempt $attempt): Collection
     {
@@ -222,7 +222,6 @@ class AttemptService
                     'total' => $total,
                     'correct' => $correct,
                     'score' => $score,
-                    'category' => Scoring::category($score),
                 ];
             })
             ->sortBy([['topic_sort', 'asc'], ['subtopic', 'asc']])

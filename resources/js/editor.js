@@ -1,5 +1,33 @@
-import { Editor } from '@tiptap/core';
+import { Editor, Extension } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+
+/**
+ * Alinea: baris pertama paragraf menjorok ke dalam.
+ * Disimpan sebagai <p class="alinea">, sehingga lolos sanitasi dan tampil sama di semua halaman.
+ */
+const Alinea = Extension.create({
+    name: 'alinea',
+    addGlobalAttributes() {
+        return [{
+            types: ['paragraph'],
+            attributes: {
+                alinea: {
+                    default: false,
+                    parseHTML: (el) => el.classList.contains('alinea'),
+                    renderHTML: (attrs) => (attrs.alinea ? { class: 'alinea' } : {}),
+                },
+            },
+        }];
+    },
+    addCommands() {
+        return {
+            toggleAlinea: () => ({ editor, commands }) => {
+                const on = !editor.getAttributes('paragraph').alinea;
+                return commands.updateAttributes('paragraph', { alinea: on });
+            },
+        };
+    },
+});
 import Image from '@tiptap/extension-image';
 import { Table, TableRow, TableCell, TableHeader } from '@tiptap/extension-table';
 import katex from 'katex';
@@ -28,6 +56,7 @@ export function richEditor({ value = '', small = false, uploadUrl = '' } = {}) {
                     Image.configure({ inline: false, allowBase64: false }),
                     Table.configure({ resizable: false }),
                     TableRow, TableHeader, TableCell,
+                    Alinea,
                 ],
                 content: this.html,
                 onUpdate: ({ editor: ed }) => {
@@ -41,6 +70,7 @@ export function richEditor({ value = '', small = false, uploadUrl = '' } = {}) {
 
         active(name, attrs = {}) { this.tick; return editor ? editor.isActive(name, attrs) : false; },
         inTable() { this.tick; return editor ? editor.isActive('table') : false; },
+        alineaOn() { this.tick; return editor ? !!editor.getAttributes('paragraph').alinea : false; },
 
         run(action) {
             if (!editor) return;
@@ -53,6 +83,7 @@ export function richEditor({ value = '', small = false, uploadUrl = '' } = {}) {
                 bullet: () => c.toggleBulletList(),
                 ordered: () => c.toggleOrderedList(),
                 quote: () => c.toggleBlockquote(),
+                alinea: () => c.toggleAlinea(),
                 table: () => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
                 addRow: () => c.addRowAfter(),
                 addCol: () => c.addColumnAfter(),

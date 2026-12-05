@@ -99,17 +99,13 @@
     .badge-red { @apply bg-red-100 text-red-800; }
     .badge-purple { @apply bg-purple-100 text-purple-800; }
 
-    /* Kategori capaian */
-    .cat-istimewa { @apply bg-green-100 text-green-800; }
-    .cat-baik { @apply bg-brand-100 text-brand-800; }
-    .cat-memadai { @apply bg-yellow-100 text-yellow-900; }
-    .cat-kurang { @apply bg-red-100 text-red-800; }
 
     .page-title { @apply text-lg font-bold tracking-tight text-ink sm:text-[22px]; }
 
     /* Konten soal/stimulus (HTML dari editor) */
     .rich { font-size: calc(15px * var(--qz, 1)); @apply leading-relaxed break-words; }
     .rich p { @apply my-2; }
+    .rich p.alinea, .editor-content .ProseMirror p.alinea { text-indent: 2.5em; }
     .rich ul { @apply my-2 list-disc pl-6; }
     .rich ol { @apply my-2 list-decimal pl-6; }
     .rich img { @apply my-2 h-auto max-w-full rounded-md; }
